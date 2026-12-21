@@ -50,3 +50,17 @@ async def main():
 if __name__ == "__main__":
     asyncio.run(main())
 ```
+
+## Lock advisor (experimental)
+
+`lock_advisor.py` reads the hourly data cached by `pks_api.py` plus a forward curve CSV
+(`period,price_eur_mwh`, e.g. `2027`, `2027-Q1`, `2027-03`; finest granularity wins) and says
+how much of the next N months to lock at a given fixed offer:
+
+```shell
+python lock_advisor.py --forward forwards.csv --offer 7.5 --months 12 --risk-budget 400 --record
+```
+
+It prices the forward curve at *your* load shape, simulates spot outcomes around it, and sizes a
+lock share from your risk budget, the offer's premium, and (after enough `--record` runs) where
+the forward sits versus its own history. It does not predict the market.
