@@ -55,7 +55,7 @@ if __name__ == "__main__":
 
 `lock_advisor.py` reads the hourly data cached by `pks_api.py` plus a forward curve CSV
 (`period,price_eur_mwh`, e.g. `2027`, `2027-Q1`, `2027-03`; finest granularity wins) and says
-how much of the next N months to lock at a given fixed offer:
+whether to lock (0%, 50% or 100%, the steps PKS offers) the next N months at a given fixed offer:
 
 ```shell
 python lock_advisor.py --forward forwards.csv --offer 7.5 --months 12 --risk-budget 400 --record

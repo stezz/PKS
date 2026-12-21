@@ -188,11 +188,17 @@ def advise(profile: LoadProfile, fwd: pd.Series, offer_c_kwh: float, spot_margin
     else:
         reasons.append(f"Timing: forward is mid-range vs. its own history ({pct:.0f}th pct)")
 
-    return Advice(expected, fixed, premium, p_beats, p95_over, float(np.clip(share, 0, 1)), pct, reasons)
+    raw = float(np.clip(share, 0, 1))
+    # PKS only offers 0%, 50% or 100% locks, so snap the ideal share to the nearest allowed step
+    snapped = 0.0 if raw < 0.25 else 0.5 if raw < 0.75 else 1.0
+    reasons.append(f"Ideal lock share {raw:.0%} -> snapped to {snapped:.0%} (PKS allows only 0/50/100%)")
+    return Advice(expected, fixed, premium, p_beats, p95_over, snapped, pct, reasons)
 
 
-def report(a: Advice, tranches: int = 4) -> str:
-    step = a.lock_share / tranches
+def report(a: Advice) -> str:
+    action = {0.0: "Stay on spot for now.",
+              0.5: "Lock 50% now; revisit the other half when the forward curve moves or the next offer arrives.",
+              1.0: "Lock 100%."}[a.lock_share]
     lines = [
         f"Expected cost on spot : {a.expected_spot_cost:>9,.0f} EUR",
         f"Cost at fixed offer   : {a.fixed_cost:>9,.0f} EUR  ({a.premium_pct:+.1f}%)",
@@ -201,8 +207,7 @@ def report(a: Advice, tranches: int = 4) -> str:
         "",
         *[f" - {r}" for r in a.reasons],
         "",
-        f"=> Lock {a.lock_share:.0%} of the period. Ladder it: {tranches} tranches of {step:.0%}, "
-        f"one per month/quarter, rather than all at once.",
+        f"=> {action}",
     ]
     return "\n".join(lines)
 
