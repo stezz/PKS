@@ -178,7 +178,7 @@ def advise(profile: LoadProfile, fwd: pd.Series, offer_c_kwh: float, spot_margin
 
     pct = timing_percentile(float(fwd.mean()))
     if pct is None:
-        reasons.append(f"Timing: need >= 8 recorded forward snapshots ({SNAPSHOTS}); using a flat ladder instead")
+        reasons.append(f"Timing: need >= 8 recorded forward snapshots ({SNAPSHOTS}); ignoring timing for now")
     elif pct <= 25:
         share = min(1.0, share + 0.15)
         reasons.append(f"Timing: forward is cheap vs. its own history ({pct:.0f}th pct) -> lock 15% more now")
